@@ -5,13 +5,11 @@ local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
--- GUI Tasarımları (Kod otomatik oluşturur)
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "FlyMenuGui"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = player:WaitForChild("PlayerGui")
 
--- Açma / Kapatma Ana Butonu (Ekranın solunda durur)
 local toggleMenuBtn = Instance.new("TextButton")
 toggleMenuBtn.Name = "ToggleMenuBtn"
 toggleMenuBtn.Size = UDim2.new(0, 50, 0, 50)
@@ -28,7 +26,6 @@ local corner = Instance.new("UICorner")
 corner.CornerRadius = UDim.new(0, 10)
 corner.Parent = toggleMenuBtn
 
--- Ana Panel
 local mainPanel = Instance.new("Frame")
 mainPanel.Name = "MainPanel"
 mainPanel.Size = UDim2.new(0, 200, 0, 150)
@@ -50,7 +47,6 @@ panelTitle.Font = Enum.Font.SourceSansBold
 panelTitle.TextSize = 20
 panelTitle.Parent = mainPanel
 
--- Uçuşu Başlatma/Durdurma Butonu (Panel İçindeki)
 local flyActionBtn = Instance.new("TextButton")
 flyActionBtn.Name = "FlyActionBtn"
 flyActionBtn.Size = UDim2.new(0, 160, 0, 45)
@@ -66,7 +62,6 @@ flyActionBtn.Parent = mainPanel
 local corner3 = corner:Clone()
 corner3.Parent = flyActionBtn
 
--- Hız Ayarı Yazısı
 local speedLabel = Instance.new("TextLabel")
 speedLabel.Size = UDim2.new(1, 0, 0, 30)
 speedLabel.Position = UDim2.new(0, 0, 1, -35)
@@ -77,7 +72,6 @@ speedLabel.Font = Enum.Font.SourceSans
 speedLabel.TextSize = 14
 speedLabel.Parent = mainPanel
 
--- MOBİL İÇİN DİKEY HAREKET BUTONLARI (Sadece uçarken sağda çıkarlar)
 local mobileControls = Instance.new("Frame")
 mobileControls.Name = "MobileControls"
 mobileControls.Size = UDim2.new(0, 70, 0, 150)
@@ -111,7 +105,6 @@ downBtn.Parent = mobileControls
 local cornerDown = corner:Clone()
 cornerDown.Parent = downBtn
 
--- FLY MEKANİZMASI DEĞİŞKENLERİ
 local isFlying = false
 local flySpeed = 50
 
@@ -122,12 +115,10 @@ local renderConnection = nil
 local moveUp = false
 local moveDown = false
 
--- Paneli Aç / Kapat
 toggleMenuBtn.MouseButton1Click:Connect(function()
 	mainPanel.Visible = not mainPanel.Visible
 end)
 
--- Uçma Fonksiyonunu Başlat/Durdur
 local function toggleFly()
 	local character = player.Character
 	if not character then return end
@@ -142,7 +133,6 @@ local function toggleFly()
 		flyActionBtn.BackgroundColor3 = Color3.fromRGB(50, 180, 50)
 		mobileControls.Visible = true
 
-		-- Karakter fiziğini uçuza uyarla
 		bodyGyro = Instance.new("BodyGyro")
 		bodyGyro.P = 9e4
 		bodyGyro.maxTorque = Vector3.new(9e5, 9e5, 9e5)
@@ -156,7 +146,6 @@ local function toggleFly()
 
 		humanoid.PlatformStand = true
 
-		-- Uçuş Döngüsü (Her karede pozisyon hesaplar)
 		renderConnection = RunService.RenderStepped:Connect(function()
 			if not rootPart or not bodyGyro or not bodyVelocity then return end
 
@@ -164,24 +153,20 @@ local function toggleFly()
 			local cameraCFrame = camera.CFrame
 			local velocity = Vector3.new(0, 0, 0)
 
-			-- Karakterin baktığı yöne doğru gitmesini sağla (Kamera takibi)
 			if moveDirection.Magnitude > 0 then
 				local forwardVector = cameraCFrame.LookVector
 				local rightVector = cameraCFrame.RightVector
 				
-				-- Joystick veya klavye yönleri
 				local localMove = cameraCFrame:VectorToObjectSpace(moveDirection)
 				velocity = (forwardVector * -localMove.Z) + (rightVector * localMove.X)
 			end
 
-			-- Mobil butonlarla dikey hareket (Yukarı / Aşağı)
 			if moveUp then
 				velocity = velocity + Vector3.new(0, 1, 0)
 			elseif moveDown then
 				velocity = velocity - Vector3.new(0, 1, 0)
 			end
 
-			-- Hızı uygula ve havada dik durmasını sağla
 			if velocity.Magnitude > 0 then
 				bodyVelocity.velocity = velocity.Unit * flySpeed
 			else
@@ -191,7 +176,6 @@ local function toggleFly()
 			bodyGyro.cframe = cameraCFrame
 		end)
 	else
-		-- Uçmayı Kapat temizliği yap
 		flyActionBtn.Text = "FLY: OFF"
 		flyActionBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
 		mobileControls.Visible = false
@@ -203,10 +187,8 @@ local function toggleFly()
 	end
 end
 
--- Buton Tetikleyicileri
 flyActionBtn.MouseButton1Click:Connect(toggleFly)
 
--- Mobil Yukarı/Aşağı Buton Algılamaları
 upBtn.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 		moveUp = true
@@ -229,7 +211,6 @@ downBtn.InputEnded:Connect(function(input)
 	end
 end)
 
--- Karakter ölürse sistemi sıfırla
 player.CharacterRemoving:Connect(function()
 	if isFlying then
 		isFlying = false
